@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Grade 7 Master - Mega Vocabulary</title>
+    <style>
+        :root {
+            --primary: #4a90e2; --secondary: #f39c12; --success: #27ae60;
+            --danger: #e74c3c; --dark: #2c3e50; --light: #f4f7f6;
+        }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--light); margin: 0; padding: 20px; color: var(--dark); }
+        .container { max-width: 1100px; margin: 0 auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        
+        header { text-align: center; border-bottom: 2px solid #eee; margin-bottom: 30px; padding-bottom: 10px; }
+        .lesson-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 30px; }
+        
+        button { padding: 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.3s; position: relative; }
+        .btn-lesson { background: #eee; color: var(--dark); border: 1px solid #ddd; }
+        .btn-lesson.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .btn-lesson.completed { border: 2px solid var(--success); background: #e8f5e9; }
+        
+        .tick { display: none; margin-left: 5px; color: var(--success); font-weight: bold; }
+        .completed .tick { display: inline; }
+
+        .vocab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 20px; }
+        .vocab-card { border: 1px solid #eee; padding: 12px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; background: #fafafa; font-size: 0.95em; }
+        
+        .pronounce-btn { background: var(--primary); color: white; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-size: 0.7em; flex-shrink: 0; }
+
+        #quiz-section { background: #fff9e6; padding: 30px; border-radius: 12px; border: 2px solid var(--secondary); margin-top: 20px; display: none; }
+        .input-box { width: 100%; padding: 15px; margin: 15px 0; border: 2px solid #ddd; border-radius: 8px; font-size: 1.1em; box-sizing: border-box; }
+        .btn-action { background: var(--secondary); color: white; width: 100%; font-size: 1.1em; padding: 15px; margin-top: 10px; }
+        .feedback { font-weight: bold; margin: 15px 0; font-size: 1.2em; text-align: center; }
+        .hidden { display: none; }
+        
+        .stat-box { background: var(--dark); color: white; padding: 10px; border-radius: 8px; margin-bottom: 20px; display: inline-block; }
+
+        /* Nút Reset */
+        .btn-reset { 
+            background: #95a5a6; color: white; margin-top: 20px; font-size: 0.9em; padding: 10px 20px; 
+            border-radius: 5px; opacity: 0.7; 
+        }
+        .btn-reset:hover { opacity: 1; background: #7f8c8d; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🇬🇧 English Grade 7 Mega Hub</h1>
+        <p>Học 140+ từ vựng trọng tâm lớp 7 ✅</p>
+    </header>
+
+    <div class="lesson-nav" id="lesson-menu"></div>
+
+    <div id="main-content">
+        <div id="lesson-area">
+            <div class="stat-box">Số từ trong bài: <span id="word-count">0</span></div>
+            <h2 id="lesson-title" style="color: var(--primary);">Hãy chọn một Unit phía trên</h2>
+            <div id="vocab-display" class="vocab-grid"></div>
+            <button id="start-quiz-btn" class="btn-action hidden" onclick="initQuiz(false)">BẮT ĐẦU KIỂM TRA UNIT NÀY</button>
+        </div>
+
+        <div id="quiz-section">
+            <h2 id="quiz-header">✍️ Quiz Time!</h2>
+            <div id="question-container">
+                <p id="q-type" style="color: #666; font-style: italic;"></p>
+                <h3 id="q-text" style="font-size: 1.5em; margin: 20px 0;"></h3>
+                <div id="q-options" class="vocab-grid"></div>
+                <input type="text" id="q-input" class="input-box hidden" placeholder="Nhập từ tiếng Anh...">
+                <div id="feedback" class="feedback"></div>
+                <button id="submit-btn" class="btn-action" style="background: var(--success);" onclick="checkAnswer()">Gửi đáp án</button>
+                <button id="next-btn" class="btn-action hidden" onclick="nextQuestion()">Tiếp theo ➜</button>
+            </div>
+        </div>
+    </div>
+
+    <div style="margin-top: 50px; text-align: center; border-top: 2px dashed #eee; padding-top: 20px;">
+        <button id="final-btn" class="btn-action" style="background: var(--danger); width: auto; padding: 15px 40px;" onclick="initQuiz(true)">
+            🏆 THI TỔNG HỢP CUỐI KỲ (TẤT CẢ 7 UNITS)
+        </button>
+        <br>
+        <button class="btn-reset" onclick="resetProgress()">🔄 XÓA DẤU TÍCH & LÀM LẠI TỪ ĐẦU</button>
+    </div>
+</div>
+
+<script>
+    const lessonsData = [
+        { id: 1, title: "Hobbies", vocab: [
+            {en: "Collecting", vi: "sưu tầm"}, {en: "Gardening", vi: "làm vườn"}, {en: "Horse riding", vi: "cưỡi ngựa"}, 
+            {en: "Creative", vi: "sáng tạo"}, {en: "Gymnastics", vi: "thể dục dụng cụ"}, {en: "Making models", vi: "làm mô hình"},
+            {en: "Jogging", vi: "chạy bộ"}, {en: "Taking photos", vi: "chụp ảnh"}, {en: "Bird watching", vi: "quan sát chim"},
+            {en: "Monopoly", vi: "cờ tỷ phú"}, {en: "Occasion", vi: "dịp"}, {en: "Benefit", vi: "lợi ích"},
+            {en: "Mountain climbing", vi: "leo núi"}, {en: "Surfing", vi: "lướt sóng"}, {en: "Cooking", vi: "nấu ăn"},
+            {en: "Painting", vi: "vẽ tranh"}, {en: "Unique", vi: "độc đáo"}, {en: "Patient", vi: "kiên nhẫn"},
+            {en: "Fragile", vi: "mỏng manh"}, {en: "Share", vi: "chia sẻ"}
+        ]},
+        { id: 2, title: "Healthy Living", vocab: [
+            {en: "Sunburn", vi: "cháy nắng"}, {en: "Tofu", vi: "đậu phụ"}, {en: "Active", vi: "năng động"}, 
+            {en: "Acupuncture", vi: "châm cứu"}, {en: "Healthy", vi: "khỏe mạnh"}, {en: "Avoid", vi: "tránh"},
+            {en: "Affect", vi: "ảnh hưởng"}, {en: "Energy", vi: "năng lượng"}, {en: "Lifestyle", vi: "lối sống"},
+            {en: "Calorie", vi: "calo"}, {en: "Disease", vi: "bệnh tật"}, {en: "Expert", vi: "chuyên gia"},
+            {en: "Stay in shape", vi: "giữ dáng"}, {en: "Vegetarian", vi: "người ăn chay"}, {en: "Sore throat", vi: "đau họng"},
+            {en: "Flu", vi: "cúm"}, {en: "Temperature", vi: "nhiệt độ/sốt"}, {en: "Vitamin", vi: "vitamin"},
+            {en: "Colored vegetables", vi: "rau củ có màu"}, {en: "Acne", vi: "mụn"}
+        ]},
+        { id: 3, title: "Community Service", vocab: [
+            {en: "Volunteer", vi: "tình nguyện"}, {en: "Homeless", vi: "vô gia cư"}, {en: "Nursing home", vi: "viện dưỡng lão"}, 
+            {en: "Donate", vi: "quyên góp"}, {en: "Environment", vi: "môi trường"}, {en: "Provide", vi: "cung cấp"},
+            {en: "Community", vi: "cộng đồng"}, {en: "Service", vi: "dịch vụ"}, {en: "Benefit", vi: "lợi ích"},
+            {en: "Tutor", vi: "dạy kèm"}, {en: "Mentoring", vi: "cố vấn"}, {en: "Project", vi: "dự án"},
+            {en: "Blood donation", vi: "hiến máu"}, {en: "Elderly people", vi: "người già"}, {en: "Handicapped", vi: "người khuyết tật"},
+            {en: "Litter", vi: "rác thải"}, {en: "Clean up", vi: "dọn dẹp"}, {en: "Plant trees", vi: "trồng cây"},
+            {en: "Encourage", vi: "khuyến khích"}, {en: "Experience", vi: "kinh nghiệm"}
+        ]},
+        { id: 4, title: "Music and Arts", vocab: [
+            {en: "Composer", vi: "nhà soạn nhạc"}, {en: "Exhibition", vi: "triển lãm"}, {en: "Atmosphere", vi: "bầu không khí"}, 
+            {en: "Puppetry", vi: "múa rối"}, {en: "Instruments", vi: "nhạc cụ"}, {en: "Artist", vi: "họa sĩ"},
+            {en: "Concert", vi: "buổi hòa nhạc"}, {en: "Perform", vi: "biểu diễn"}, {en: "Audience", vi: "khán giả"},
+            {en: "Gallery", vi: "phòng trưng bày"}, {en: "Portrait", vi: "chân dung"}, {en: "Anthem", vi: "quốc ca"},
+            {en: "Sculpture", vi: "điêu khắc"}, {en: "Opera", vi: "nhạc kịch"}, {en: "Jazz", vi: "nhạc jazz"},
+            {en: "Photography", vi: "nhiếp ảnh"}, {en: "Folk music", vi: "nhạc dân gian"}, {en: "Pop music", vi: "nhạc trẻ"},
+            {en: "Traditional", vi: "truyền thống"}, {en: "Talent", vi: "tài năng"}
+        ]},
+        { id: 5, title: "Food and Drink", vocab: [
+            {en: "Omelette", vi: "trứng cuộn"}, {en: "Turmeric", vi: "nghệ"}, {en: "Fragrant", vi: "thơm"}, 
+            {en: "Broth", vi: "nước dùng"}, {en: "Pancake", vi: "bánh kếp"}, {en: "Recipe", vi: "công thức"},
+            {en: "Ingredient", vi: "thành phần"}, {en: "Beef noodles", vi: "phở bò"}, {en: "Eel", vi: "lươn"},
+            {en: "Spicy", vi: "cay"}, {en: "Sweet", vi: "ngọt"}, {en: "Delicious", vi: "ngon"},
+            {en: "Salt", vi: "muối"}, {en: "Sugar", vi: "đường"}, {en: "Pepper", vi: "tiêu"},
+            {en: "Sour", vi: "chua"}, {en: "Bitter", vi: "đắng"}, {en: "Soft drink", vi: "nước ngọt"},
+            {en: "Mineral water", vi: "nước khoáng"}, {en: "Steam", vi: "hấp"}
+        ]},
+        { id: 6, title: "A Visit to School", vocab: [
+            {en: "Imperial Academy", vi: "Quốc Tử Giám"}, {en: "Scholar", vi: "học giả"}, {en: "Temple", vi: "ngôi đền"}, 
+            {en: "Statue", vi: "bức tượng"}, {en: "Recognition", vi: "sự công nhận"}, {en: "Architecture", vi: "kiến trúc"},
+            {en: "Cultural", vi: "văn hóa"}, {en: "Historical", vi: "lịch sử"}, {en: "Background", vi: "nền tảng"},
+            {en: "Graduate", vi: "tốt nghiệp"}, {en: "Literature", vi: "văn học"}, {en: "Location", vi: "vị trí"},
+            {en: "Candidate", vi: "thí sinh"}, {en: "Erect", vi: "xây dựng/dựng lên"}, {en: "Surround", vi: "bao quanh"},
+            {en: "Facilities", vi: "cơ sở vật chất"}, {en: "Laboratory", vi: "phòng thí nghiệm"}, {en: "Equipment", vi: "thiết bị"},
+            {en: "Field trip", vi: "chuyến đi thực tế"}, {en: "Memorial", vi: "đài kỉ niệm"}
+        ]},
+        { id: 7, title: "Traffic", vocab: [
+            {en: "Pavement", vi: "vỉa hè"}, {en: "Pedestrian", vi: "người đi bộ"}, {en: "Illegal", vi: "bất hợp pháp"}, 
+            {en: "Helmet", vi: "mũ bảo hiểm"}, {en: "Tricycle", vi: "xe đạp ba bánh"}, {en: "Regulation", vi: "quy định"},
+            {en: "Vehicle", vi: "phương tiện"}, {en: "Sign", vi: "biển báo"}, {en: "Distance", vi: "khoảng cách"},
+            {en: "Congestion", vi: "tắc nghẽn"}, {en: "Safety", vi: "an toàn"}, {en: "Fine", vi: "tiền phạt"},
+            {en: "Handlebar", vi: "tay lái"}, {en: "Crossroad", vi: "ngã tư"}, {en: "Seatbelt", vi: "dây an toàn"},
+            {en: "Driving license", vi: "bằng lái xe"}, {en: "Reverse", vi: "lùi xe"}, {en: "One-way street", vi: "đường một chiều"},
+            {en: "Road user", vi: "người tham gia giao thông"}, {en: "Speed limit", vi: "tốc độ tối đa"}
+        ]}
+    ];
+
+    let currentVocabPool = [];
+    let qIndex = 0;
+    let score = 0;
+    let currentLessonId = null;
+    let completedLessons = JSON.parse(localStorage.getItem('completedLessons')) || [];
+
+    function renderMenu() {
+        const menu = document.getElementById('lesson-menu');
+        menu.innerHTML = '';
+        lessonsData.forEach(l => {
+            const isDone = completedLessons.includes(l.id);
+            const btn = document.createElement('button');
+            btn.className = `btn-lesson ${isDone ? 'completed' : ''}`;
+            btn.innerHTML = `Lesson ${l.id} <span class="tick">✅</span>`;
+            btn.onclick = () => {
+                document.querySelectorAll('.btn-lesson').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                showLesson(l);
+            };
+            menu.appendChild(btn);
+        });
+    }
+
+    // HÀM RESET TIẾN TRÌNH
+    function resetProgress() {
+        if (confirm("Bạn có chắc chắn muốn xóa tất cả dấu tích ✅ và làm lại từ đầu không?")) {
+            completedLessons = [];
+            localStorage.removeItem('completedLessons'); // Xóa bộ nhớ trình duyệt
+            renderMenu(); // Cập nhật lại giao diện nút bấm
+            alert("Đã xóa toàn bộ tiến trình học tập!");
+        }
+    }
+
+    function showLesson(lesson) {
+        currentLessonId = lesson.id;
+        document.getElementById('quiz-section').style.display = 'none';
+        document.getElementById('lesson-area').classList.remove('hidden');
+        document.getElementById('lesson-title').innerText = `Unit ${lesson.id}: ${lesson.title}`;
+        document.getElementById('word-count').innerText = lesson.vocab.length;
+        
+        const display = document.getElementById('vocab-display');
+        display.innerHTML = '';
+        lesson.vocab.forEach(v => {
+            display.innerHTML += `
+                <div class="vocab-card">
+                    <div><strong>${v.en}</strong><br><small>${v.vi}</small></div>
+                    <button class="pronounce-btn" onclick="speak('${v.en}')">🔊</button>
+                </div>`;
+        });
+        currentVocabPool = lesson.vocab;
+        document.getElementById('start-quiz-btn').classList.remove('hidden');
+    }
+
+    function speak(text) {
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+    }
+
+    function initQuiz(isFinal) {
+        qIndex = 0; score = 0;
+        if (isFinal) {
+            currentLessonId = "final";
+            currentVocabPool = [];
+            lessonsData.forEach(l => currentVocabPool = currentVocabPool.concat(l.vocab));
+            currentVocabPool.sort(() => Math.random() - 0.5);
+        }
+        document.getElementById('lesson-area').classList.add('hidden');
+        document.getElementById('quiz-section').style.display = 'block';
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        document.getElementById('feedback').innerText = "";
+        document.getElementById('q-input').classList.add('hidden');
+        document.getElementById('q-options').innerHTML = "";
+        document.getElementById('submit-btn').classList.remove('hidden');
+        document.getElementById('next-btn').classList.add('hidden');
+
+        const word = currentVocabPool[qIndex];
+        const isMultipleChoice = Math.random() > 0.4;
+
+        if (isMultipleChoice) {
+            document.getElementById('q-type').innerText = "Chọn nghĩa đúng:";
+            document.getElementById('q-text').innerText = word.en;
+            let options = [word.vi];
+            while(options.length < 4) {
+                let rand = currentVocabPool[Math.floor(Math.random()*currentVocabPool.length)].vi;
+                if(!options.includes(rand)) options.push(rand);
+            }
+            options.sort(() => Math.random() - 0.5).forEach(opt => {
+                const b = document.createElement('button');
+                b.innerText = opt; b.className = 'btn-lesson';
+                b.style.padding = "15px";
+                b.onclick = () => check(opt === word.vi);
+                document.getElementById('q-options').appendChild(b);
+            });
+            document.getElementById('submit-btn').classList.add('hidden');
+        } else {
+            document.getElementById('q-type').innerText = "Dịch từ này sang tiếng Anh:";
+            document.getElementById('q-text').innerText = word.vi;
+            document.getElementById('q-input').classList.remove('hidden');
+            document.getElementById('q-input').value = "";
+            document.getElementById('q-input').focus();
+        }
+    }
+
+    function checkAnswer() {
+        const userVal = document.getElementById('q-input').value.trim().toLowerCase();
+        check(userVal === currentVocabPool[qIndex].en.toLowerCase());
+    }
+
+    function check(isCorrect) {
+        const fb = document.getElementById('feedback');
+        if(isCorrect) {
+            fb.innerText = "Chính xác! 🎉"; fb.style.color = "var(--success)";
+            score++;
+        } else {
+            fb.innerText = `Sai rồi! Đáp án là: ${currentVocabPool[qIndex].en}`; 
+            fb.style.color = "var(--danger)";
+        }
+        document.getElementById('submit-btn').classList.add('hidden');
+        document.getElementById('next-btn').classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+        qIndex++;
+        const limit = currentLessonId === "final" ? 30 : currentVocabPool.length;
+        if(qIndex < limit && qIndex < currentVocabPool.length) {
+            loadQuestion();
+        } else {
+            if (currentLessonId !== "final") {
+                if (!completedLessons.includes(currentLessonId)) {
+                    completedLessons.push(currentLessonId);
+                    localStorage.setItem('completedLessons', JSON.stringify(completedLessons));
+                }
+                renderMenu();
+            }
+            alert(`Hoàn thành! Bạn đúng ${score}/${qIndex} câu.`);
+            document.getElementById('quiz-section').style.display = 'none';
+            document.getElementById('lesson-area').classList.remove('hidden');
+        }
+    }
+
+    renderMenu();
+</script>
+</body>
+</html>
